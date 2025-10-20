@@ -61,7 +61,6 @@ void setup() {
   battery_begin();
 }
 
-
 void loop() {
   // Default joystick
   int ly  = Ps3.data.analog.stick.ly;

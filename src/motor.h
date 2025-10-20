@@ -5,7 +5,7 @@
 
 // ===== MOTOR CONTROL FUNCTIONS =====
 void controlMecanum(int forward, int strafe, int rotate);
-void setMotor(int id, int speed, int moveMag, bool isRotating = false);
+void setMotor(int id, int speed, int moveMag);
 int applyDeadZone(int val);
 
 // Preset movement functions
