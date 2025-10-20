@@ -5,50 +5,17 @@ U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
 // MacAddres
 const char* MacAddress = "12:13:27:45:11:ab";
 
-// Servo position Default
+// servo default
 int ServoGrip = 100;
-int ServoRL = 88;
 int ServoUD = 0;
 
-int servoSpeed = 5; //ms
+int servoSpeed = 5; 
 
 // button declarations
-bool Grip         = false;
-bool Up           = false;
-bool Down         = false;
-bool idlebutton   = false;
-bool Right        = false;
-bool ResetPosition = false;
-bool StanBY       = false;
-bool speedChange  = false;
-bool SpeedUp      = false;
-bool SpeedDown      = false;
-bool UpArrow    = false;
-bool DownArrow    = false;
-bool RightArrow    = false;
-bool LeftArrow    = false;
+bool Grip, Up, Down, Right, Left, StanBY, idlebutton, speedChange, SpeedUp, SpeedDown, UpArrow, DownArrow, RightArrow, LeftArrow, STBYStatus, sl, ResetPosition;
+bool capiton = true, sc = true;
 
-
-// bool ButtonPressed(){
-//   return !(
-//     Ps3.data.button.l1 ||
-//     Ps3.data.button.r2 ||
-//     Ps3.data.button.r1 ||
-//     Ps3.data.button.square ||
-//     Ps3.data.button.cross ||
-//     Ps3.data.button.r3 ||
-//     Ps3.data.button.triangle ||
-//     Ps3.data.button.cross ||
-//     Ps3.data.analog.stick.ly ||
-//     Ps3.data.analog.stick.lx ||
-//     Ps3.data.analog.stick.ry ||
-//     Ps3.data.analog.stick.rx
-//   ); 
-// }
-
-// anti double click
-unsigned long timeA, timeB, timeC;  
- 
+float motorCalibration[4] = { 1.00f, 1.00f, 1.00f, 1.00f };
 
 // Button settings
 void updateButton() {\
@@ -56,22 +23,19 @@ void updateButton() {\
   Up             = Ps3.data.button.r2;
   Down           = Ps3.data.button.r1;
   speedChange    = Ps3.data.button.r3;
-  idlebutton          = Ps3.data.button.select;
+  idlebutton     = Ps3.data.button.select;
   ResetPosition  = Ps3.data.button.square;
   StanBY         = Ps3.data.button.start;
-  //BreakUp          = Ps3.data.button.r3;
   SpeedUp        = Ps3.data.button.triangle;
   SpeedDown      = Ps3.data.button.cross;
-  // RY             = Ps3.data.analog.stick.ry;
-  UpArrow    = Ps3.data.button.up;
-  DownArrow    = Ps3.data.button.down; 
-  RightArrow    = Ps3.data.button.right;
-  LeftArrow    = Ps3.data.button.left;
-
+  UpArrow        = Ps3.data.button.up;
+  DownArrow      = Ps3.data.button.down; 
+  RightArrow     = Ps3.data.button.right;
+  LeftArrow      = Ps3.data.button.left;
 }
 
 const int DEADZONE = 20;
-int MIN_BRAKE_PWM = 30;
+const int MIN_BRAKE_PWM = 30;
 
 Servo servocapit;
 Servo servoangkat;
@@ -106,12 +70,8 @@ const int Bm2 = 33; // placeholder
 
 const int STBY = 4;
 
-bool DefaultControl = true;
-bool capiton = true;
-bool STBYStatus = false;
-bool sl;
-bool sc = true;
-bool idle = false;
+// anti double click
+unsigned long timeA, timeB, timeC;  
 
 int frequency = 30000;
 int resolution = 8;
@@ -139,12 +99,8 @@ int sampleCount = 0;
 unsigned long lastSampleMillis = 0;
 float batteryVoltage = 0.0f; // latest computed voltage
 
-
 // ======== RAMP / ACCEL GLOBALS ========
 int currentPWMval[4] = {0, 0, 0, 0}; // nilai PWM saat ini yang dikirim ke motor (ramped)
 unsigned long lastRampMillis = 0;
 
-// berapa unit PWM per millisecond (kalibrasi sederhana)
-// contoh: 1 = 1 pwm per ms -> 1000 pwm/s (cukup cepat), 0.1 not allowed (pakai int).
-// gunakan 1 sesuai permintaanmu
-float accelPerMs = 1.0f; // rekomendasi awal
+float accelPerMs = 1.0f; 

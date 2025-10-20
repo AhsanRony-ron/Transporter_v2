@@ -92,25 +92,42 @@ void drawMotorBar(int x, int y, int value, int maxVal, const char* label) {
 void mainDisplay() {
   u8g2.clearBuffer();
   u8g2.setDrawColor(1);
-
+ 
   u8g2.setFont(u8g2_font_new3x9pixelfont_tr);
+
+  if (displayPage == 0) {
+	u8g2.setFont(u8g2_font_new3x9pixelfont_tr);
+	u8g2.drawStr(0, 12, Ps3.isConnected() ? "Connect" : "Disconnect");
+	u8g2.drawStr(0, 24, capiton ? "Grp" : "Ungrip");
+	u8g2.setCursor(0, 36);
+	u8g2.print(map(G1, 145, 0, 0, 90));
+	u8g2.drawStr(0, 48, STBYStatus ? "STBY on" : "STBY off");
+
+	float v = getBatteryVoltage();
+	char buf[10];
+	snprintf(buf, sizeof(buf), "%.2fV", v);
+	u8g2.drawStr(0, 60, buf);
+  } else if (displayPage == 1) {
+	u8g2.setCursor(0, 12);
+	u8g2.print("A: ");
+	u8g2.print(motorCalibration[0], 2);
+	u8g2.setCursor(0, 24);
+	u8g2.print("B: ");
+	u8g2.print(motorCalibration[1], 2);
+	u8g2.setCursor(0, 36);
+	u8g2.print("C: ");
+	u8g2.print(motorCalibration[2], 2);
+	u8g2.setCursor(0, 48);
+	u8g2.print("D: ");
+	u8g2.print(motorCalibration[3], 2);
+  }
 
   drawMotorBar(50, 20, motorFrontLeft , 255, "FL");
   drawMotorBar(50, 32, motorFrontRight, 255, "FR");
   drawMotorBar(50, 44, motorRearLeft  , 255, "RL");
   drawMotorBar(50, 56, motorRearRight , 255, "RR");
 
-  u8g2.setFont(u8g2_font_new3x9pixelfont_tr);
-  u8g2.drawStr(0, 12, Ps3.isConnected() ? "Connect" : "Disconnect");
-  u8g2.drawStr(0, 24, capiton ? "Grp" : "Ungrip");
-  u8g2.setCursor(0, 36);
-  u8g2.print(map(G1, 145, 0, 0, 90));
-  u8g2.drawStr(0, 48, STBYStatus ? "STBY on" : "STBY off");
 
-  float v = getBatteryVoltage();
-  char buf[10];
-  snprintf(buf, sizeof(buf), "%.2fV", v);
-  u8g2.drawStr(0, 60, buf);
 
   u8g2.sendBuffer();
 }
@@ -158,4 +175,21 @@ void AccelSetting() {
   u8g2.print(valpos);
 
   u8g2.sendBuffer();
+}
+
+void CalibrationSetting(int i) {
+  if (UpArrow) {
+    if (valpos == 1) {motorCalibration[i] += 1;}
+    if (valpos == 2) {motorCalibration[i] += 0.1;}
+    if (valpos == 3) {motorCalibration[i] += 0.01;}
+    delay(200);
+  }
+    if (DownArrow) {
+    if (valpos == 1) {motorCalibration[i] -= 1;}
+    if (valpos == 2) {motorCalibration[i] -= 0.1;}
+    if (valpos == 3) {motorCalibration[i] -= 0.01;}
+    delay(200);
+  }
+
+
 }

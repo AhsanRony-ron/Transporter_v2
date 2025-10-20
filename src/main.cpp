@@ -62,7 +62,7 @@ void setup() {
 }
 
 void loop() {
-  // Default joystick
+  //joystick input
   int ly  = Ps3.data.analog.stick.ly;
   int lx  = Ps3.data.analog.stick.lx;
   int rx  = Ps3.data.analog.stick.rx;
@@ -75,28 +75,18 @@ void loop() {
     maxspeed = speedlimmit*3/4; }
   else {maxspeed = speedlimmit/2;}
 
-  if (StanBY) {STBYStatus = !STBYStatus; delay(300);}
-
-  if (speedChange) {speedChanging();}
-
-  digitalWrite(STBY, STBYStatus ? HIGH : LOW);
-  speedlimmit = sc ? 128 : 255;
-
-  // gripper/feture
-  if (Grip) {capit();}
-  if (ResetPosition) {ReposisionGripper();}
+  // orher fungtion
+  if (StanBY) {STBYStatus = !STBYStatus; delay(300);} digitalWrite(STBY, STBYStatus ? HIGH : LOW);    // Standby
+  if (speedChange) {speedChanging();} speedlimmit = sc ? 128 : 255;                                   // Speed Change
+  if (Grip) {capit();}                                                                                // Capit
+  if (ResetPosition) {ReposisionGripper();}                                                           // Gripper lift
+  if (idlebutton) {displayPage += 1; if (displayPage == 4) {displayPage = 0;} delay(200);}            // Display Page
     
+  // Fungtion Calling
   griper();
   updateButton();
   battery_update();
-
   controlMecanum(-lx, ly, -rx);
-
-  if (idlebutton) {
-    displayPage += 1; 
-    if (displayPage == 4) {displayPage = 0;} 
-    delay(200);
-  }
 
   if (displayPage == 1) {idleDisplay();}
   else if (displayPage == 2) {nameDisplay();}
@@ -157,3 +147,4 @@ void battery_update() {
 float getBatteryVoltage() {
   return batteryVoltage;
 }
+

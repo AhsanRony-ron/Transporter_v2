@@ -26,27 +26,29 @@ extern int G2;
 extern bool Grip;
 extern bool Up;
 extern bool Down;
-extern bool idlebutton;
 extern bool Right;
+extern bool Left;
+extern bool UpArrow;
+extern bool DownArrow;
+extern bool RightArrow;
+extern bool LeftArrow;
 extern bool ResetPosition;
 extern bool StanBY;
 extern bool speedChange;
 extern bool SpeedUp;
 extern bool SpeedDown;
-extern bool UpArrow;
-extern bool DownArrow;
-extern bool RightArrow;
-extern bool LeftArrow;
+extern bool idlebutton;
 
 // ===== TIMING =====
 extern unsigned long timeA, timeB, timeC;
 
 // ===== MOTOR SETTINGS =====
 extern const int DEADZONE;
-extern int MIN_BRAKE_PWM;
+extern const int MIN_BRAKE_PWM;
 extern int speedlimmit;
 extern int maxspeed;
 extern int motorFrontLeft, motorFrontRight, motorRearLeft, motorRearRight;
+extern float motorCalibration[4];
 
 // ===== PIN DEFINITIONS =====
 extern const int servo_capit;
@@ -65,12 +67,11 @@ extern const int Am1, Am2, Bm1, Bm2, Cm1, Cm2, Dm1, Dm2;
 extern const int STBY;
 
 // ===== STATUS FLAGS =====
-extern bool DefaultControl;
 extern bool capiton;
 extern bool STBYStatus;
 extern bool sl;
 extern bool sc;
-extern bool idle;
+extern bool idle, idlePage;
 
 // ===== DISPLAY =====
 extern int frequency;
