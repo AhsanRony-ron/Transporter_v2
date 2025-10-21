@@ -12,6 +12,9 @@ void onConnect() {
 
 void setup() {
   Serial.begin(115200);
+
+  prefs.begin("robot", false); // buka namespace
+  loadCalibration();
   
   Wire.setClock(400000);
   Ps3.attachOnConnect(onConnect);
@@ -80,7 +83,7 @@ void loop() {
   if (speedChange) {speedChanging();} speedlimmit = sc ? 128 : 255;                                   // Speed Change
   if (Grip) {capit();}                                                                                // Capit
   if (ResetPosition) {ReposisionGripper();}                                                           // Gripper lift
-  if (idlebutton) {displayPage += 1; if (displayPage == 4) {displayPage = 0;} delay(200);}            // Display Page
+  if (idlebutton) {displayPage += 1; if (displayPage == 3) {displayPage = 0;} delay(200);}            // Display Page
     
   // Fungtion Calling
   griper();
@@ -88,10 +91,12 @@ void loop() {
   battery_update();
   controlMecanum(-lx, ly, -rx);
 
-  if (displayPage == 1) {idleDisplay();}
-  else if (displayPage == 2) {nameDisplay();}
-  else if (displayPage == 3) {AccelSetting();}
-  else {mainDisplay();}
+
+  if (displayPage == 2) {idleDisplay();} else {mainDisplay();}
+  // if (displayPage == 1) {idleDisplay();}
+  // else if (displayPage == 2) {nameDisplay();}
+  // else if (displayPage == 3) {AccelSetting();}
+  // else {mainDisplay();}
 }
 
 // ===== API =====
@@ -148,3 +153,32 @@ float getBatteryVoltage() {
   return batteryVoltage;
 }
 
+bool saveCalibration() {
+  bool ok = prefs.putBytes("cal", motorCalibration, sizeof(motorCalibration));
+  Serial.println(ok ? "Saved cal" : "Save failed");
+  u8g2.setCursor(16, 64);
+  u8g2.print(ok ? "Saved" : "failed");
+  return ok;
+}
+
+void loadCalibration() {
+  size_t len = prefs.getBytesLength("cal");
+  if (len == sizeof(motorCalibration)) {
+    float tmp[4];
+    prefs.getBytes("cal", tmp, sizeof(tmp));
+    // validasi sederhana
+    bool ok = true;
+    for (int i=0;i<4;i++) {
+      if (isnan(tmp[i]) || tmp[i] <= 0.0f || tmp[i] > 5.0f) { ok = false; break; }
+    }
+    if (ok) {
+      memcpy(motorCalibration, tmp, sizeof(tmp));
+      Serial.println("Loaded calibration:");
+    } else {
+      Serial.println("Calibration invalid: using defaults");
+    }
+  } else {
+    Serial.println("No calibration stored: using defaults");
+  }
+  for (int i=0;i<4;i++) Serial.printf(" motor %d = %.3f\n", i, motorCalibration[i]);
+}

@@ -1,6 +1,7 @@
 #include "Settings.h"
 
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
+Preferences prefs;
 
 // MacAddres
 const char* MacAddress = "12:13:27:45:11:ab";
@@ -12,13 +13,13 @@ int ServoUD = 0;
 int servoSpeed = 5; 
 
 // button declarations
-bool Grip, Up, Down, Right, Left, StanBY, idlebutton, speedChange, SpeedUp, SpeedDown, UpArrow, DownArrow, RightArrow, LeftArrow, STBYStatus, sl, ResetPosition;
+bool Grip, Up, Down, Right, Left, StanBY, idlebutton, speedChange, SpeedUp, SpeedDown, UpArrow, DownArrow, RightArrow, LeftArrow, STBYStatus, SaveButton, sl, ResetPosition, idleState;
 bool capiton = true, sc = true;
 
 float motorCalibration[4] = { 1.00f, 1.00f, 1.00f, 1.00f };
 
 // Button settings
-void updateButton() {\
+void updateButton() {
   Grip           = Ps3.data.button.l1;
   Up             = Ps3.data.button.r2;
   Down           = Ps3.data.button.r1;
@@ -32,6 +33,7 @@ void updateButton() {\
   DownArrow      = Ps3.data.button.down; 
   RightArrow     = Ps3.data.button.right;
   LeftArrow      = Ps3.data.button.left;
+  SaveButton = Ps3.data.button.circle;
 }
 
 const int DEADZONE = 20;
@@ -44,7 +46,7 @@ const int servo_capit = 26;
 const int servo_angkat = 27;
 
 int speedlimmit = 128;
-int maxspeed, motorFrontLeft, motorFrontRight, motorRearLeft, motorRearRight;
+int maxspeed, motorFrontLeft, motorFrontRight, motorRearLeft, motorRearRight, i;
 
 int G1 = ServoUD;
 int G2 = ServoGrip;
@@ -75,7 +77,7 @@ unsigned long timeA, timeB, timeC;
 
 int frequency = 30000;
 int resolution = 8;
-int displayPage, valpos;
+int displayPage, valpos = 1;
 // ===== CONFIG =====
 const int BAT_PIN = 35;            // ADC1 pin (GPIO34 recommended)
 const float R1 = 1000000.0f;        // top resistor (ohm)

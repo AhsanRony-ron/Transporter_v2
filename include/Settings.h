@@ -5,6 +5,9 @@
 #include <ESP32Servo.h>
 #include <U8g2lib.h>
 #include <Wire.h>
+#include <Preferences.h>
+
+extern Preferences prefs;
 
 // ===== GLOBAL OBJECTS =====
 extern U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2;
@@ -37,7 +40,7 @@ extern bool StanBY;
 extern bool speedChange;
 extern bool SpeedUp;
 extern bool SpeedDown;
-extern bool idlebutton;
+extern bool idlebutton, SaveButton;
 
 // ===== TIMING =====
 extern unsigned long timeA, timeB, timeC;
@@ -71,13 +74,13 @@ extern bool capiton;
 extern bool STBYStatus;
 extern bool sl;
 extern bool sc;
-extern bool idle, idlePage;
+extern bool idle, idlePage, idleState;
 
 // ===== DISPLAY =====
 extern int frequency;
 extern int resolution;
 extern int displayPage;
-extern int valpos;
+extern int valpos, i;
 
 // ===== BATTERY MONITORING =====
 extern const int BAT_PIN;
@@ -126,5 +129,8 @@ void mainDisplay();
 
 // Speed control functions
 void speedChanging();
+
+void loadCalibration();
+bool saveCalibration();
 
 #endif

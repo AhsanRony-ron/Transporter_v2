@@ -9,5 +9,6 @@ void idleDisplay();
 void nameDisplay();
 void AccelSetting();
 void drawMotorBar(int x, int y, int value, int maxVal, const char* label);
+void CalibrationSetting();
 
 #endif

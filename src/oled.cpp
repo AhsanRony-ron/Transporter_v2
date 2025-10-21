@@ -120,6 +120,8 @@ void mainDisplay() {
 	u8g2.setCursor(0, 48);
 	u8g2.print("D: ");
 	u8g2.print(motorCalibration[3], 2);
+
+	CalibrationSetting();
   }
 
   drawMotorBar(50, 20, motorFrontLeft , 255, "FL");
@@ -177,7 +179,8 @@ void AccelSetting() {
   u8g2.sendBuffer();
 }
 
-void CalibrationSetting(int i) {
+void CalibrationSetting() {
+	
   if (UpArrow) {
     if (valpos == 1) {motorCalibration[i] += 1;}
     if (valpos == 2) {motorCalibration[i] += 0.1;}
@@ -191,5 +194,15 @@ void CalibrationSetting(int i) {
     delay(200);
   }
 
+  if (RightArrow) {valpos +=1; if (valpos > 3) {valpos = 1;} delay(200);}
+  if (LeftArrow) {valpos -=1; if (valpos < 1) {valpos = 3;} delay(200);}
 
+  u8g2.setCursor(0, 64);
+  u8g2.print(valpos);
+  u8g2.setCursor(16, 64);
+  u8g2.print(i);
+
+  if (SpeedUp) {i +=1; if (i > 3) {i = 0;} delay(200);}
+  if (SpeedDown) {i -=1; if (i < 0) {i = 3;} delay(200);}
+  if (SaveButton) {saveCalibration(); delay(100);}
 }
