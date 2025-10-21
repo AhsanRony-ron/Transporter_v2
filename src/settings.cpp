@@ -13,27 +13,30 @@ int ServoUD = 0;
 int servoSpeed = 5; 
 
 // button declarations
-bool Grip, Up, Down, Right, Left, StanBY, idlebutton, speedChange, SpeedUp, SpeedDown, UpArrow, DownArrow, RightArrow, LeftArrow, STBYStatus, SaveButton, sl, ResetPosition, idleState;
+bool sl, idleState, STBYStatus;
 bool capiton = true, sc = true;
+bool L1, L2, L3, R1, R2, R3, Up, Down, Left, Right, Triagnle, Circle, Cross, Square, Select, Start;
 
 float motorCalibration[4] = { 1.00f, 1.00f, 1.00f, 1.00f };
 
 // Button settings
 void updateButton() {
-  Grip           = Ps3.data.button.l1;
-  Up             = Ps3.data.button.r2;
-  Down           = Ps3.data.button.r1;
-  speedChange    = Ps3.data.button.r3;
-  idlebutton     = Ps3.data.button.select;
-  ResetPosition  = Ps3.data.button.square;
-  StanBY         = Ps3.data.button.start;
-  SpeedUp        = Ps3.data.button.triangle;
-  SpeedDown      = Ps3.data.button.cross;
-  UpArrow        = Ps3.data.button.up;
-  DownArrow      = Ps3.data.button.down; 
-  RightArrow     = Ps3.data.button.right;
-  LeftArrow      = Ps3.data.button.left;
-  SaveButton = Ps3.data.button.circle;
+  L1             = Ps3.data.button.l1;
+  L2             = Ps3.data.button.l2;
+  L3             = Ps3.data.button.l3;
+  R1             = Ps3.data.button.r1;
+  R2             = Ps3.data.button.r2;
+  R3             = Ps3.data.button.r3;
+  Up             = Ps3.data.button.up;
+  Down           = Ps3.data.button.down;
+  Left           = Ps3.data.button.left;
+  Right          = Ps3.data.button.right;
+  Triagnle       = Ps3.data.button.triangle; 
+  Circle         = Ps3.data.button.circle;
+  Cross          = Ps3.data.button.cross;
+  Square         = Ps3.data.button.square;
+  Select         = Ps3.data.button.select;
+  Start          = Ps3.data.button.start;
 }
 
 const int DEADZONE = 20;
@@ -80,8 +83,8 @@ int resolution = 8;
 int displayPage, valpos = 1;
 // ===== CONFIG =====
 const int BAT_PIN = 35;            // ADC1 pin (GPIO34 recommended)
-const float R1 = 1000000.0f;        // top resistor (ohm)
-const float R2 = 330000.0f;         // bottom resistor (ohm)
+const float Res1 = 1000000.0f;        // top resistor (ohm)
+const float Res2 = 330000.0f;         // bottom resistor (ohm)
 const int ADC_BITS = 12;           // 12-bit ADC
 const int ADC_MAX = (1 << ADC_BITS) - 1; // 4095
 const float VREF = 3.3f;           // nominal reference

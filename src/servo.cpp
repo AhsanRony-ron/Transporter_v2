@@ -29,8 +29,8 @@ void ReposisionGripper() {
 }
 
 void griper() {
-  if (Up && G1 < 145) {G1+=5; Serial.println(G1);}
-  if (Down && G1 > 0) {G1-=5; Serial.println(G1);
+  if (R1 && G1 < 145) {G1+=5; Serial.println(G1);}
+  if (R2 && G1 > 0) {G1-=5; Serial.println(G1);
   if (G1 < 0) {G1 = 0;}}
 
   if (capiton) {G2 = 120;} else {G2 = 35;}

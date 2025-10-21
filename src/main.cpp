@@ -72,18 +72,18 @@ void loop() {
   int ry  = Ps3.data.analog.stick.ry;  
 
   // speed control
-  if (Ps3.data.analog.button.l2 > 240) {
+  if (Ps3.data.analog.button.l2 > 254) {
     maxspeed = speedlimmit; }
   else if (Ps3.data.analog.button.l2 > 0) {
     maxspeed = speedlimmit*3/4; }
   else {maxspeed = speedlimmit/2;}
 
   // orher fungtion
-  if (StanBY) {STBYStatus = !STBYStatus; delay(300);} digitalWrite(STBY, STBYStatus ? HIGH : LOW);    // Standby
-  if (speedChange) {speedChanging();} speedlimmit = sc ? 128 : 255;                                   // Speed Change
-  if (Grip) {capit();}                                                                                // Capit
-  if (ResetPosition) {ReposisionGripper();}                                                           // Gripper lift
-  if (idlebutton) {displayPage += 1; if (displayPage == 3) {displayPage = 0;} delay(200);}            // Display Page
+  if (Start) {STBYStatus = !STBYStatus; delay(300);} digitalWrite(STBY, STBYStatus ? HIGH : LOW);    // Standby
+  if (R3) {speedChanging();} speedlimmit = sc ? 128 : 255;                                   // Speed Change
+  if (L1) {capit();}                                                                                // Capit
+  if (Square) {ReposisionGripper();}                                                           // Gripper lift
+  if (Select) {displayPage += 1; if (displayPage == 3) {displayPage = 0;} delay(200);}            // Display Page
     
   // Fungtion Calling
   griper();
@@ -112,7 +112,7 @@ void battery_begin() {
 
   // compute initial voltage
   float v_adc = ((float)v / (float)ADC_MAX) * VREF;
-  batteryVoltage = v_adc * ((R1 + R2) / R2);
+  batteryVoltage = v_adc * ((Res1 + Res2) / Res2);
   batteryVoltage = batteryVoltage * calib_scale + calib_offset;
 }
 
@@ -140,7 +140,7 @@ void battery_update() {
 
   float avgRaw = (float)samplesSum / (float)sampleCount;
   float v_adc = (avgRaw / (float)ADC_MAX) * VREF;
-  float v_batt = v_adc * ((R1 + R2) / R2);
+  float v_batt = v_adc * ((Res1 + Res2) / Res2);
 
   // apply small smoothing (light)
   const float EMA_ALPHA = 0.25f; // 0..1 (bigger = faster)

@@ -26,21 +26,7 @@ extern int G1;
 extern int G2;
 
 // ===== BUTTON FLAGS =====
-extern bool Grip;
-extern bool Up;
-extern bool Down;
-extern bool Right;
-extern bool Left;
-extern bool UpArrow;
-extern bool DownArrow;
-extern bool RightArrow;
-extern bool LeftArrow;
-extern bool ResetPosition;
-extern bool StanBY;
-extern bool speedChange;
-extern bool SpeedUp;
-extern bool SpeedDown;
-extern bool idlebutton, SaveButton;
+extern bool L1, L2, L3, R1, R2, R3, Up, Down, Left, Right, Triagnle, Circle, Cross, Square, Select, Start;
 
 // ===== TIMING =====
 extern unsigned long timeA, timeB, timeC;
@@ -84,8 +70,8 @@ extern int valpos, i;
 
 // ===== BATTERY MONITORING =====
 extern const int BAT_PIN;
-extern const float R1;
-extern const float R2;
+extern const float Res1;
+extern const float Res2;
 extern const int ADC_BITS;
 extern const int ADC_MAX;
 extern const float VREF;
