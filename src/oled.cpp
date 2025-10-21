@@ -108,16 +108,16 @@ void mainDisplay() {
 	snprintf(buf, sizeof(buf), "%.2fV", v);
 	u8g2.drawStr(0, 60, buf);
   } else if (displayPage == 1) {
-	u8g2.setCursor(0, 12);
+	u8g2.setCursor(6, 20);
 	u8g2.print("A: ");
 	u8g2.print(motorCalibration[0], 2);
-	u8g2.setCursor(0, 24);
+	u8g2.setCursor(6, 32);
 	u8g2.print("B: ");
 	u8g2.print(motorCalibration[1], 2);
-	u8g2.setCursor(0, 36);
+	u8g2.setCursor(6, 44);
 	u8g2.print("C: ");
 	u8g2.print(motorCalibration[2], 2);
-	u8g2.setCursor(0, 48);
+	u8g2.setCursor(6, 56);
 	u8g2.print("D: ");
 	u8g2.print(motorCalibration[3], 2);
 
@@ -180,6 +180,7 @@ void AccelSetting() {
 }
 
 void CalibrationSetting() {
+  int Cursor[4] = {20, 32, 44, 56};
 	
   if (UpArrow) {
     if (valpos == 1) {motorCalibration[i] += 1;}
@@ -197,12 +198,12 @@ void CalibrationSetting() {
   if (RightArrow) {valpos +=1; if (valpos > 3) {valpos = 1;} delay(200);}
   if (LeftArrow) {valpos -=1; if (valpos < 1) {valpos = 3;} delay(200);}
 
-  u8g2.setCursor(0, 64);
+  u8g2.setCursor(0, Cursor[i]);
+  u8g2.print(">");
+  u8g2.setCursor(40, 60);
   u8g2.print(valpos);
-  u8g2.setCursor(16, 64);
-  u8g2.print(i);
 
-  if (SpeedUp) {i +=1; if (i > 3) {i = 0;} delay(200);}
-  if (SpeedDown) {i -=1; if (i < 0) {i = 3;} delay(200);}
+  if (SpeedDown) {i +=1; if (i > 3) {i = 0;} delay(200);}
+  if (SpeedUp) {i -=1; if (i < 0) {i = 3;} delay(200);}
   if (SaveButton) {saveCalibration(); delay(100);}
 }

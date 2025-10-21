@@ -105,4 +105,4 @@ float batteryVoltage = 0.0f; // latest computed voltage
 int currentPWMval[4] = {0, 0, 0, 0}; // nilai PWM saat ini yang dikirim ke motor (ramped)
 unsigned long lastRampMillis = 0;
 
-float accelPerMs = 1.0f; 
+float accelPerMs = 5.0f; 
