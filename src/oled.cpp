@@ -108,18 +108,21 @@ void mainDisplay() {
 	snprintf(buf, sizeof(buf), "%.2fV", v);
 	u8g2.drawStr(0, 60, buf);
   } else if (displayPage == 1) {
-	u8g2.setCursor(6, 20);
+	u8g2.setCursor(6, 16);
 	u8g2.print("A: ");
 	u8g2.print(motorCalibration[0], 2);
-	u8g2.setCursor(6, 32);
+	u8g2.setCursor(6, 28);
 	u8g2.print("B: ");
 	u8g2.print(motorCalibration[1], 2);
-	u8g2.setCursor(6, 44);
+	u8g2.setCursor(6, 40);
 	u8g2.print("C: ");
 	u8g2.print(motorCalibration[2], 2);
-	u8g2.setCursor(6, 56);
+	u8g2.setCursor(6, 52);
 	u8g2.print("D: ");
 	u8g2.print(motorCalibration[3], 2);
+	u8g2.setCursor(6, 64);
+	u8g2.print("E: ");
+	u8g2.print(motorCalibration[4], 2);
 
 	CalibrationSetting();
   }
@@ -151,36 +154,36 @@ void nameDisplay() {
   u8g2.sendBuffer();
 }
 
-void AccelSetting() {
-  if (Up) {
-    if (valpos == 1) {accelPerMs += 1;}
-    if (valpos == 2) {accelPerMs += 0.1;}
-    if (valpos == 3) {accelPerMs += 0.01;}
-    delay(200);
-  }
-    if (Down) {
-    if (valpos == 1) {accelPerMs -= 1;}
-    if (valpos == 2) {accelPerMs -= 0.1;}
-    if (valpos == 3) {accelPerMs -= 0.01;}
-    delay(200);
-  }
+// void AccelSetting() {
+//   if (Up) {
+//     if (valpos == 1) {accelPerMs += 1;}
+//     if (valpos == 2) {accelPerMs += 0.1;}
+//     if (valpos == 3) {accelPerMs += 0.01;}
+//     delay(200);
+//   }
+//     if (Down) {
+//     if (valpos == 1) {accelPerMs -= 1;}
+//     if (valpos == 2) {accelPerMs -= 0.1;}
+//     if (valpos == 3) {accelPerMs -= 0.01;}
+//     delay(200);
+//   }
 
-  if (Right&& valpos < 3) {valpos +=1; delay(200);}
-  if (Left && valpos > 1) {valpos -=1; delay(200);}
+//   if (Right&& valpos < 3) {valpos +=1; delay(200);}
+//   if (Left && valpos > 1) {valpos -=1; delay(200);}
 
-  u8g2.clearBuffer();
-  u8g2.setDrawColor(1);
-  u8g2.setFont(u8g2_font_logisoso18_tr);
-  u8g2.setCursor(0, 32);
-  u8g2.print(accelPerMs);
-  u8g2.setCursor(0, 64);
-  u8g2.print(valpos);
+//   u8g2.clearBuffer();
+//   u8g2.setDrawColor(1);
+//   u8g2.setFont(u8g2_font_logisoso18_tr);
+//   u8g2.setCursor(0, 32);
+//   u8g2.print(accelPerMs);
+//   u8g2.setCursor(0, 64);
+//   u8g2.print(valpos);
 
-  u8g2.sendBuffer();
-}
+//   u8g2.sendBuffer();
+// }
 
 void CalibrationSetting() {
-  int Cursor[4] = {20, 32, 44, 56};
+  int Cursor[5] = {16, 28, 40, 52, 64};
 	
   if (Up) {
     if (valpos == 1) {motorCalibration[i] += 1;}
@@ -200,10 +203,10 @@ void CalibrationSetting() {
 
   u8g2.setCursor(0, Cursor[i]);
   u8g2.print(">");
-  u8g2.setCursor(40, 60);
+  u8g2.setCursor(40, 64);
   u8g2.print(valpos);
 
-  if (Cross) {i +=1; if (i > 3) {i = 0;} delay(200);}
-  if (Triagnle) {i -=1; if (i < 0) {i = 3;} delay(200);}
+  if (Cross) {i +=1; if (i > 4) {i = 0;} delay(200);}
+  if (Triagnle) {i -=1; if (i < 0) {i = 4;} delay(200);}
   if (Circle) {saveCalibration(); delay(100);}
 }

@@ -17,7 +17,7 @@ bool sl, idleState, STBYStatus;
 bool capiton = true, sc = true;
 bool L1, L2, L3, R1, R2, R3, Up, Down, Left, Right, Triagnle, Circle, Cross, Square, Select, Start;
 
-float motorCalibration[4] = { 1.00f, 1.00f, 1.00f, 1.00f };
+float motorCalibration[5] = { 1.00f, 1.00f, 1.00f, 1.00f, 5.00f};
 
 // Button settings
 void updateButton() {
@@ -108,4 +108,4 @@ float batteryVoltage = 0.0f; // latest computed voltage
 int currentPWMval[4] = {0, 0, 0, 0}; // nilai PWM saat ini yang dikirim ke motor (ramped)
 unsigned long lastRampMillis = 0;
 
-float accelPerMs = 5.0f; 
+// float accelPerMs = 5.0f; 

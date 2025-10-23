@@ -37,7 +37,7 @@ extern const int MIN_BRAKE_PWM;
 extern int speedlimmit;
 extern int maxspeed;
 extern int motorFrontLeft, motorFrontRight, motorRearLeft, motorRearRight;
-extern float motorCalibration[4];
+extern float motorCalibration[5];
 
 // ===== PIN DEFINITIONS =====
 extern const int servo_capit;

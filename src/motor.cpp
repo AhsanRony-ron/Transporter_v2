@@ -65,7 +65,7 @@ void controlMecanum(int forward, int strafe, int rotate){
   }
   lastRampMillis = now;
 
-  float maxStepF = accelPerMs * (float)dt; 
+  float maxStepF = motorCalibration[4] * (float)dt; 
 
   for (int i=0;i<4;i++){
     int cur = currentPWMval[i];

@@ -164,11 +164,11 @@ bool saveCalibration() {
 void loadCalibration() {
   size_t len = prefs.getBytesLength("cal");
   if (len == sizeof(motorCalibration)) {
-    float tmp[4];
+    float tmp[5];
     prefs.getBytes("cal", tmp, sizeof(tmp));
     // validasi sederhana
     bool ok = true;
-    for (int i=0;i<4;i++) {
+    for (int i=0;i<5;i++) {
       if (isnan(tmp[i]) || tmp[i] <= 0.0f || tmp[i] > 5.0f) { ok = false; break; }
     }
     if (ok) {
@@ -180,5 +180,5 @@ void loadCalibration() {
   } else {
     Serial.println("No calibration stored: using defaults");
   }
-  for (int i=0;i<4;i++) Serial.printf(" motor %d = %.3f\n", i, motorCalibration[i]);
+  for (int i=0;i<5;i++) Serial.printf(" motor %d = %.3f\n", i, motorCalibration[i]);
 }
