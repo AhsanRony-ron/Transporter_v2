@@ -74,14 +74,20 @@ void mainDisplay() {
 }
 
 void idleDisplay() {
-	
-  static int i = 0;
-		u8g2.clearBuffer();
+	static uint8_t idx = 0;
+  static unsigned long lastMillis = 0;
 
-		u8g2.drawXBMP(0, 0, 128, 64, frames[i]);
-		u8g2.sendBuffer();
-  i = (i + 1) % 10; // setelah frame 10, kembali ke 0
-  delay(100);
+  unsigned long now = millis();
+  if (now - lastMillis >= 100) { // aman terhadap overflow millis()
+    lastMillis = now;
+
+    u8g2.clearBuffer();
+    u8g2.drawXBMP(0, 0, 128, 64, frames[idx]);
+    u8g2.sendBuffer();
+
+    idx++;
+    if (idx >= 10) idx = 0;
+  }
 } 
 
 void nameDisplay() {
