@@ -14,10 +14,16 @@ int servoSpeed = 5;
 
 // button declarations
 bool sl, idleState, STBYStatus;
-bool capiton = true, sc = true;
+bool sc = true, rotate = false;
 bool L1, L2, L3, R1, R2, R3, Up, Down, Left, Right, Triagnle, Circle, Cross, Square, Select, Start;
 
+int capiton = 0;
+
 float motorCalibration[5] = { 1.00f, 1.00f, 1.00f, 1.00f, 5.00f};
+
+int servoCalibration[5] = { 180, 30, 0, 20, 180};
+
+int speedCalibrations[4] = {255, 128, 250, 1};
 
 // Button settings
 void updateButton() {
@@ -39,7 +45,7 @@ void updateButton() {
   Start          = Ps3.data.button.start;
 }
 
-const int DEADZONE = 20;
+const int DEADZONE = 15;
 const int MIN_BRAKE_PWM = 30;
 
 Servo servocapit;
@@ -59,10 +65,16 @@ int PWMb = 4;
 int PWMc = 5; // placeholder
 int PWMd = 6; // placeholder
 
+int PWMe = 7;
+int PWMf = 8;
+
 const int PinPWMc = 15;
 const int PinPWMd = 5;
 const int PinPWMa = 18; // placeholder
 const int PinPWMb = 25; // placeholder
+
+const int PinPWMe = 14; 
+const int PinPWMf = 12; 
 
 const int Cm2 = 0;
 const int Cm1 = 2;
@@ -76,7 +88,7 @@ const int Bm2 = 33; // placeholder
 const int STBY = 4;
 
 // anti double click
-unsigned long timeA, timeB, timeC;  
+unsigned long timeA, timeB, timeC, timeD;  
 
 int frequency = 30000;
 int resolution = 8;

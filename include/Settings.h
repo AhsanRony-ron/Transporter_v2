@@ -29,7 +29,7 @@ extern int G2;
 extern bool L1, L2, L3, R1, R2, R3, Up, Down, Left, Right, Triagnle, Circle, Cross, Square, Select, Start;
 
 // ===== TIMING =====
-extern unsigned long timeA, timeB, timeC;
+extern unsigned long timeA, timeB, timeC, timeD;
 
 // ===== MOTOR SETTINGS =====
 extern const int DEADZONE;
@@ -38,16 +38,18 @@ extern int speedlimmit;
 extern int maxspeed;
 extern int motorFrontLeft, motorFrontRight, motorRearLeft, motorRearRight;
 extern float motorCalibration[5];
+extern int servoCalibration[5];
+extern int speedCalibrations[4];
 
 // ===== PIN DEFINITIONS =====
 extern const int servo_capit;
 extern const int servo_angkat;
 
 // PWM Channels
-extern int PWMa, PWMb, PWMc, PWMd;
+extern int PWMa, PWMb, PWMc, PWMd, PWMe, PWMf;
 
 // PWM Pin Outputs
-extern const int PinPWMa, PinPWMb, PinPWMc, PinPWMd;
+extern const int PinPWMa, PinPWMb, PinPWMc, PinPWMd, PinPWMe, PinPWMf;
 
 // Motor Direction Pins
 extern const int Am1, Am2, Bm1, Bm2, Cm1, Cm2, Dm1, Dm2;
@@ -56,7 +58,8 @@ extern const int Am1, Am2, Bm1, Bm2, Cm1, Cm2, Dm1, Dm2;
 extern const int STBY;
 
 // ===== STATUS FLAGS =====
-extern bool capiton;
+extern int capiton;
+extern bool rotate;
 extern bool STBYStatus;
 extern bool sl;
 extern bool sc;
@@ -104,6 +107,7 @@ void battery_update();
 // Motor and servo control functions
 void controlMecanum(int x, int y, int rotation);
 void capit();
+void rotation();
 void ReposisionGripper();
 void griper();
 

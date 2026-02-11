@@ -3,7 +3,10 @@
 #include "Settings.h"
 #include "oled.h"
 #include "motor.h"
-#include "servo.h"
+
+/*-------Model Griper-------*/ 
+// #include "servo.h"
+#include "lifter.h"
 
 void onConnect() {
   Serial.println("Connected.");
@@ -13,10 +16,16 @@ void onConnect() {
 void setup() {
   Serial.begin(115200);
 
+  pinMode(PinPWMe, OUTPUT);
+  pinMode(PinPWMf, OUTPUT);
+  digitalWrite(PinPWMe, LOW);
+  digitalWrite(PinPWMf, LOW);
+  
   prefs.begin("robot", false); // buka namespace
   loadCalibration();
   
-  Wire.setClock(400000);
+  Wire.begin(); 
+  Wire.setClock(800000);
   Ps3.attachOnConnect(onConnect);
   Ps3.begin(MacAddress);
 
@@ -31,16 +40,6 @@ void setup() {
 
   pinMode(STBY, OUTPUT); //mod
 
-  pinMode(PinPWMa, OUTPUT);
-  pinMode(PinPWMb, OUTPUT); 
-  pinMode(PinPWMc, OUTPUT); //mod
-  pinMode(PinPWMd, OUTPUT); //mod
-
-  ESP32PWM::allocateTimer(0);
-  ESP32PWM::allocateTimer(1);
-  ESP32PWM::allocateTimer(2);
-  ESP32PWM::allocateTimer(3);
-
   servocapit.setPeriodHertz(50);
   servoangkat.setPeriodHertz(50);
 
@@ -49,18 +48,21 @@ void setup() {
 
   ledcSetup(PWMa, frequency, resolution);
   ledcSetup(PWMb, frequency, resolution);
-  ledcSetup(PWMc, frequency, resolution); //mod
-  ledcSetup(PWMd, frequency, resolution); //mod
+  ledcSetup(PWMc, frequency, resolution);
+  ledcSetup(PWMd, frequency, resolution); 
 
   ledcAttachPin(PinPWMa, PWMa);
   ledcAttachPin(PinPWMb, PWMb);
-  ledcAttachPin(PinPWMc, PWMc); //mod
-  ledcAttachPin(PinPWMd, PWMd); //mod
+  ledcAttachPin(PinPWMc, PWMc); 
+  ledcAttachPin(PinPWMd, PWMd); 
 
-  servocapit.write(ServoGrip);
-  servoangkat.write(G1);
+  ledcSetup(PWMe, frequency, resolution);
+  ledcSetup(PWMf, frequency, resolution);
+  ledcAttachPin(PinPWMe, PWMe);
+  ledcAttachPin(PinPWMf, PWMf);
 
   u8g2.begin();
+  // u8g2.setDisplayRotation(U8G2_R2);
   battery_begin();
 }
 
@@ -72,7 +74,7 @@ void loop() {
   int ry  = Ps3.data.analog.stick.ry;  
 
   // speed control
-  if (Ps3.data.analog.button.l2 > 254) {
+  if (Ps3.data.analog.button.l2 > speedCalibrations[2]) {
     maxspeed = speedlimmit; }
   else if (Ps3.data.analog.button.l2 > 0) {
     maxspeed = speedlimmit*3/4; }
@@ -80,23 +82,17 @@ void loop() {
 
   // orher fungtion
   if (Start) {STBYStatus = !STBYStatus; delay(300);} digitalWrite(STBY, STBYStatus ? HIGH : LOW);    // Standby
-  if (R3) {speedChanging();} speedlimmit = sc ? 128 : 255;                                   // Speed Change
+  if (R3) {speedChanging();} speedlimmit = sc ? speedCalibrations[1] : speedCalibrations[0];                                   // Speed Change
   if (L1) {capit();}                                                                                // Capit
-  if (Square) {ReposisionGripper();}                                                           // Gripper lift
-  if (Select) {displayPage += 1; if (displayPage == 3) {displayPage = 0;} delay(200);}            // Display Page
-    
+  if (Square) {rotation();}                                                           // Gripper lift
+  // if (Circle) {capit2();}
+
   // Fungtion Calling
   griper();
   updateButton();
   battery_update();
   controlMecanum(-lx, ly, -rx);
-
-
-  if (displayPage == 2) {idleDisplay();} else {mainDisplay();}
-  // if (displayPage == 1) {idleDisplay();}
-  // else if (displayPage == 2) {nameDisplay();}
-  // else if (displayPage == 3) {AccelSetting();}
-  // else {mainDisplay();}
+  display();
 }
 
 // ===== API =====
@@ -125,27 +121,21 @@ void speedChanging() {
 }
 
 void battery_update() {
-  unsigned long now = millis();
-  if (now - lastSampleMillis < SAMPLE_INTERVAL_MS) return; // non-blocking throttle
-  lastSampleMillis = now;
+  static unsigned long lastMs = 0;
+  if (millis() - lastMs < 250) return;
+  lastMs = millis();
 
-  uint16_t raw = analogRead(BAT_PIN); // very fast
+  const int SAMPLES = 16;
+  uint32_t sum = 0;
 
-  // circular buffer sum update
-  samplesSum -= samples[sampleIdx];
-  samples[sampleIdx] = raw;
-  samplesSum += raw;
-  sampleIdx = (sampleIdx + 1) % NUM_SAMPLES;
-  if (sampleCount < NUM_SAMPLES) sampleCount++;
+  for (int i = 0; i < SAMPLES; i++) {
+    sum += analogRead(BAT_PIN);
+  }
 
-  float avgRaw = (float)samplesSum / (float)sampleCount;
-  float v_adc = (avgRaw / (float)ADC_MAX) * VREF;
-  float v_batt = v_adc * ((Res1 + Res2) / Res2);
+  float avg = sum / (float)SAMPLES;
+  float v_adc = (avg / ADC_MAX) * VREF;
 
-  // apply small smoothing (light)
-  const float EMA_ALPHA = 0.25f; // 0..1 (bigger = faster)
-  v_batt = v_batt * calib_scale + calib_offset;
-  batteryVoltage = (EMA_ALPHA * v_batt) + ((1.0f - EMA_ALPHA) * batteryVoltage);
+  batteryVoltage = v_adc * ((Res1 + Res2) / Res2);
 }
 
 // Ambil tegangan terakhir (V)
@@ -154,31 +144,105 @@ float getBatteryVoltage() {
 }
 
 bool saveCalibration() {
-  bool ok = prefs.putBytes("cal", motorCalibration, sizeof(motorCalibration));
-  Serial.println(ok ? "Saved cal" : "Save failed");
+  size_t writtenMotor = prefs.putBytes("motorCal", motorCalibration, sizeof(motorCalibration));
+  size_t writtenServo = prefs.putBytes("servoCal", servoCalibration, sizeof(servoCalibration));
+  size_t writtenSpeed = prefs.putBytes("speedCal", speedCalibrations, sizeof(speedCalibrations));
+
+  bool ok = (writtenMotor == sizeof(motorCalibration)) &&
+            (writtenServo == sizeof(servoCalibration)) &&
+            (writtenSpeed == sizeof(speedCalibrations));
+
+  Serial.println(ok ? "Saved cal & servo cal & speed cal" : "Save failed");
   u8g2.setCursor(16, 64);
-  u8g2.print(ok ? "Saved" : "failed");
+  u8g2.print(ok ? "Saved" : "Failed");
+
   return ok;
 }
 
+
 void loadCalibration() {
-  size_t len = prefs.getBytesLength("cal");
-  if (len == sizeof(motorCalibration)) {
-    float tmp[5];
-    prefs.getBytes("cal", tmp, sizeof(tmp));
-    // validasi sederhana
+  /* ===== LOAD MOTOR CALIBRATION (float) ===== */
+  size_t lenMotor = prefs.getBytesLength("motorCal");
+  if (lenMotor == sizeof(motorCalibration)) {
+    float tmpMotor[5];
+    prefs.getBytes("motorCal", tmpMotor, sizeof(tmpMotor));
+
     bool ok = true;
-    for (int i=0;i<5;i++) {
-      if (isnan(tmp[i]) || tmp[i] <= 0.0f || tmp[i] > 5.0f) { ok = false; break; }
+    for (int i = 0; i < 5; i++) {
+      if (isnan(tmpMotor[i]) || tmpMotor[i] <= 0.0f || tmpMotor[i] > 5.0f) {
+        ok = false;
+        break;
+      }
     }
+
     if (ok) {
-      memcpy(motorCalibration, tmp, sizeof(tmp));
-      Serial.println("Loaded calibration:");
+      memcpy(motorCalibration, tmpMotor, sizeof(tmpMotor));
+      Serial.println("Loaded motor calibration:");
     } else {
-      Serial.println("Calibration invalid: using defaults");
+      Serial.println("Motor calibration invalid: using defaults");
     }
   } else {
-    Serial.println("No calibration stored: using defaults");
+    Serial.println("No motor calibration stored: using defaults");
   }
-  for (int i=0;i<5;i++) Serial.printf(" motor %d = %.3f\n", i, motorCalibration[i]);
+
+  for (int i = 0; i < 5; i++) {
+    Serial.printf(" motor %d = %.3f\n", i, motorCalibration[i]);
+  }
+
+
+  /* ===== LOAD SERVO CALIBRATION (int 0–180) ===== */
+  size_t lenServo = prefs.getBytesLength("servoCal");
+  if (lenServo == sizeof(servoCalibration)) {
+    int tmpServo[5];
+    prefs.getBytes("servoCal", tmpServo, sizeof(tmpServo));
+
+    bool ok = true;
+    for (int i = 0; i < 5; i++) {
+      if (tmpServo[i] < 0 || tmpServo[i] > 180) {
+        ok = false;
+        break;
+      }
+    }
+
+    if (ok) {
+      memcpy(servoCalibration, tmpServo, sizeof(tmpServo));
+      Serial.println("Loaded servo calibration:");
+    } else {
+      Serial.println("Servo calibration invalid: using defaults");
+    }
+  } else {
+    Serial.println("No servo calibration stored: using defaults");
+  }
+
+  for (int i = 0; i < 5; i++) {
+    Serial.printf(" servo %d = %d\n", i, servoCalibration[i]);
+  }
+
+  /* ===== LOAD SPEED CALIBRATION (int) ===== */
+  size_t lenSpeed = prefs.getBytesLength("speedCal");
+  if (lenSpeed == sizeof(speedCalibrations)) {
+    int tmpSpeed[4];
+    prefs.getBytes("speedCal", tmpSpeed, sizeof(tmpSpeed));
+
+    bool ok = true;
+    for (int i = 0; i < 4; i++) {
+      if (tmpSpeed[i] < 0 || tmpSpeed[i] > 255) {
+        ok = false;
+        break;
+      }
+    }
+
+    if (ok) {
+      memcpy(speedCalibrations, tmpSpeed, sizeof(tmpSpeed));
+      Serial.println("Loaded speed calibration:");
+    } else {
+      Serial.println("Speed calibration invalid: using defaults");
+    }
+  } else {
+    Serial.println("No speed calibration stored: using defaults");
+  }
+
+  for (int i = 0; i < 4; i++) {
+    Serial.printf(" speed %d = %d\n", i, speedCalibrations[i]);
+  }
 }

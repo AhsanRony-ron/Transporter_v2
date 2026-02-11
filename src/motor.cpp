@@ -24,81 +24,76 @@ void controlMecanum(int forward, int strafe, int rotate){
   float fx = norm(vx_in);
   float fw = norm(w_in);
 
-  float fMax = (float)maxspeed;
-  int vy = (int)roundf(fy * fMax);
-  int vx = (int)roundf(fx * fMax);
-  int w  = (int)roundf(fw * fMax);
+  int vx = (int)roundf(fx * maxspeed);
+  int vy = (int)roundf(fy * maxspeed);
+  int w  = (int)roundf(fw * maxspeed);
 
-  long mFLl = (long)vx - (long)vy - (long)w;
-  long mFRl = (long)vx + (long)vy + (long)w;
-  long mRLl = (long)vx + (long)vy - (long)w;
-  long mRRl = (long)vx - (long)vy + (long)w;
+  int mFL =  vx - vy - w;
+  int mFR =  vx + vy + w;
+  int mRL =  vx + vy - w;
+  int mRR =  vx - vy + w;
 
-  long maxCalc = max( max(labs(mFLl), labs(mFRl)), max(labs(mRLl), labs(mRRl)) );
+  int maxCalc = max(
+    max(abs(mFL), abs(mFR)),
+    max(abs(mRL), abs(mRR))
+  );
+
   if (maxCalc > maxspeed) {
     float scale = (float)maxspeed / (float)maxCalc;
-    mFLl = (long)roundf(mFLl * scale);
-    mFRl = (long)roundf(mFRl * scale);
-    mRLl = (long)roundf(mRLl * scale);
-    mRRl = (long)roundf(mRRl * scale);
+    mFL = (int)roundf(mFL * scale);
+    mFR = (int)roundf(mFR * scale);
+    mRL = (int)roundf(mRL * scale);
+    mRR = (int)roundf(mRR * scale);
   }
 
-  int target[4];
-  target[0] = (int)mFLl;
-  target[1] = (int)mFRl;
-  target[2] = (int)mRLl;
-  target[3] = (int)mRRl;
+  int target[4] = { mFL, mFR, mRL, mRR };
 
   const int OUT_DEADBAND = 3;
-  for (int i=0;i<4;i++){
-    if (abs(target[i]) <= OUT_DEADBAND) target[i] = 0;
+  for (int i = 0; i < 4; i++) {
+    if (abs(target[i]) <= OUT_DEADBAND) {
+      target[i] = 0;
+    }
   }
+
 
   int moveMag = abs(vx) + abs(vy) + abs(w);
 
   unsigned long now = millis();
-  unsigned long dt = 0;
-  if (lastRampMillis == 0) {
-    dt = 0;
-  } else {
-    dt = now - lastRampMillis;
-  }
+  unsigned long dt  = now - lastRampMillis;
   lastRampMillis = now;
 
-  float maxStepF = motorCalibration[4] * (float)dt; 
+  float maxStepF = motorCalibration[4] * (float)dt;
+  int   maxStep  = (int)roundf(maxStepF);
 
-  for (int i=0;i<4;i++){
+  for (int i = 0; i < 4; i++) {
+    
     int cur = currentPWMval[i];
     int tgt = target[i];
 
-    if (dt == 0 || maxStepF < 0.0001f){
-      currentPWMval[i] = tgt;
-      setMotor(i, currentPWMval[i], moveMag);
-      continue;
-    }
-
-    int absCur = abs(cur);
-    int absTgt = abs(tgt);
-    int signCur = (cur > 0) ? 1 : (cur < 0 ? -1 : 0);
-    int signTgt = (tgt > 0) ? 1 : (tgt < 0 ? -1 : 0);
-
-    bool shouldRamp = (absTgt > absCur) && ( (signCur == signTgt) || (absCur == 0) );
-
-    if (!shouldRamp){
+    if (maxStep <= 0) {
       currentPWMval[i] = tgt;
     } else {
-      float deltaMagF = (float)absTgt - (float)absCur; // >0
-      if (deltaMagF <= maxStepF){
+    int delta = tgt - cur;
+
+    /* ===== DESER / STOP: LANGSUNG ===== */
+    if (abs(tgt) <= abs(cur)) {
+      currentPWMval[i] = tgt;
+    }
+    /* ===== AKSELERASI: RAMP ===== */
+    else if (maxStep > 0) {
+      if (abs(delta) <= maxStep) {
         currentPWMval[i] = tgt;
       } else {
-        int stepInt = (int)roundf(maxStepF); // konversi ke int untuk PWM
-        int newAbs = absCur + stepInt;
-        if (newAbs > absTgt) newAbs = absTgt; // safety
-        currentPWMval[i] = (signTgt >= 0) ? newAbs : -newAbs;
+        currentPWMval[i] = cur + constrain(delta, -maxStep, maxStep);
       }
     }
+    /* ===== FALLBACK ===== */
+    else {
+      currentPWMval[i] = tgt;
+    }
 
-    // kirim output ramped ke motor
+    }
+
     setMotor(i, currentPWMval[i], moveMag);
   }
 
@@ -142,6 +137,12 @@ void setMotor(int id, int speed, int moveMag){
   }
 
   // out == 0 -> RIGID BRAKE: short-brake dengan level tetap (MIN_BRAKE_PWM)
+  if (speedCalibrations[3] == 1) {
+    digitalWrite(pin1, LOW);
+    digitalWrite(pin2, LOW);
+    ledcWrite(pwm, 0);
+    return;
+  }
   digitalWrite(pin1, HIGH);
   digitalWrite(pin2, HIGH);
   ledcWrite(pwm, MIN_BRAKE_PWM);
